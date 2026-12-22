@@ -8,29 +8,93 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
+  <aside>
     <h1 id="title">DevOps Lab App</h1>
-    <p class="status">
-      <span id="api-status">Checking backend…</span> ·
-      Visits: <span id="visits">–</span> ·
-      Served by: <span id="host">–</span>
-    </p>
-
-    <form id="task-form">
-      <input id="task-input" maxlength="100" placeholder="Add a task" aria-label="Task title">
-      <button id="add-button" type="submit">Add</button>
-    </form>
-    <p id="message" role="alert"></p>
-
-    <nav>
-      <button type="button" data-filter="all" class="active">All</button>
-      <button type="button" data-filter="open">Open</button>
-      <button type="button" data-filter="done">Done</button>
+    <button id="new-task" type="button">New task <kbd>C</kbd></button>
+    <nav id="pages">
+      <a href="#tasks">Tasks</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#categories">Categories</a>
     </nav>
+    <div class="status">
+      <p id="api-status">Checking backend…</p>
+      <p>Visits <span id="visits">–</span></p>
+      <p>Served by <span id="host">–</span></p>
+    </div>
+  </aside>
 
-    <ul id="task-list"></ul>
-    <p id="summary"></p>
+  <main>
+    <p id="page-message" role="alert"></p>
+
+    <section id="page-tasks" class="page">
+      <div class="bar-top">
+        <h2>Tasks</h2>
+        <div id="filters">
+          <input id="search" type="search" placeholder="Search tasks" aria-label="Search tasks">
+          <select id="filter-status" aria-label="Status">
+            <option value="">Any status</option>
+            <option value="open">Open</option>
+            <option value="done">Done</option>
+          </select>
+          <select id="filter-priority" aria-label="Priority filter">
+            <option value="">Any priority</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <select id="filter-category" class="categories" data-empty="Any category" aria-label="Category filter"></select>
+        </div>
+      </div>
+      <div id="task-list"></div>
+      <p id="summary"></p>
+    </section>
+
+    <section id="page-dashboard" class="page" hidden>
+      <div class="bar-top"><h2>Dashboard</h2></div>
+      <div class="dashboard">
+        <div class="tiles wide">
+          <div><strong id="stat-total">0</strong>Total</div>
+          <div><strong id="stat-open">0</strong>Open</div>
+          <div><strong id="stat-done">0</strong>Done</div>
+          <div><strong id="stat-overdue">0</strong>Overdue</div>
+        </div>
+        <div class="box"><h3>By priority</h3><div id="chart-priority"></div></div>
+        <div class="box"><h3>By category</h3><div id="chart-category"></div></div>
+        <div class="box wide"><h3>Recent activity</h3><ul id="activity"></ul></div>
+      </div>
+    </section>
+
+    <section id="page-categories" class="page" hidden>
+      <div class="bar-top"><h2>Categories</h2></div>
+      <form id="category-form">
+        <input id="category-input" maxlength="40" placeholder="New category" aria-label="Category name">
+        <button id="add-category" type="submit" class="primary">Add category</button>
+      </form>
+      <ul id="category-list"></ul>
+    </section>
   </main>
+
+  <dialog id="task-dialog">
+    <form id="task-form">
+      <h3 id="form-heading">New task</h3>
+      <input id="task-input" name="title" maxlength="100" placeholder="Task title" aria-label="Task title">
+      <textarea name="description" maxlength="500" rows="3" placeholder="Add a description…" aria-label="Description"></textarea>
+      <div class="fields">
+        <select name="priority" aria-label="Priority">
+          <option value="low">Low priority</option>
+          <option value="medium" selected>Medium priority</option>
+          <option value="high">High priority</option>
+        </select>
+        <input type="date" name="due_date" aria-label="Due date">
+        <select name="category_id" class="categories" data-empty="No category" aria-label="Category"></select>
+      </div>
+      <p id="message" role="alert"></p>
+      <div class="actions">
+        <button id="cancel-edit" type="button">Cancel</button>
+        <button id="add-button" type="submit" class="primary">Create task</button>
+      </div>
+    </form>
+  </dialog>
   <script src="app.js"></script>
 </body>
 </html>

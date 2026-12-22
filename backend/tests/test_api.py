@@ -14,12 +14,24 @@ def client():
     return backend.app.test_client()
 
 
-def fake(monkeypatch, rows):
-    monkeypatch.setattr(backend, "query", lambda sql, params=(): rows)
+@pytest.fixture
+def db(monkeypatch):
+    """Record every statement. Tests set db.rows to choose what comes back."""
+    class Fake:
+        rows = []
+        calls = []
+
+        def __call__(self, sql, params=()):
+            self.calls.append((sql, params))
+            return self.rows
+
+    fake = Fake()
+    fake.calls = []
+    monkeypatch.setattr(backend, "query", fake)
+    return fake
 
 
-def test_health_ok(client, monkeypatch):
-    fake(monkeypatch, [{"?column?": 1}])
+def test_health_ok(client, db):
     assert client.get("/api/health").get_json()["database"] == "connected"
 
 
@@ -31,26 +43,59 @@ def test_health_reports_database_down(client, monkeypatch):
     assert client.get("/api/health").status_code == 503
 
 
-def test_list_tasks(client, monkeypatch):
-    rows = [{"id": 1, "title": "a", "done": False}]
-    fake(monkeypatch, rows)
-    assert client.get("/api/tasks").get_json() == rows
+def test_list_tasks_applies_filters(client, db):
+    client.get("/api/tasks?q=dock&status=open&priority=high&category=2")
+    sql, params = db.calls[0]
+    assert "ILIKE" in sql
+    assert params == ("%dock%", "%dock%", False, "high", 2)
 
 
-def test_create_task(client, monkeypatch):
-    fake(monkeypatch, [{"id": 2, "title": "b", "done": False}])
-    assert client.post("/api/tasks", json={"title": " b "}).status_code == 201
+def test_create_task(client, db):
+    db.rows = [{"id": 7}]
+    response = client.post("/api/tasks", json={"title": " b ", "priority": "low", "due_date": ""})
+    assert response.status_code == 201
+    assert db.calls[0][1] == ("b", "low", None)
 
 
-@pytest.mark.parametrize("body", [{}, {"title": "  "}, {"title": "x" * 101}, {"title": 5}, []])
-def test_create_task_rejects_bad_input(client, body):
+@pytest.mark.parametrize("body", [
+    {}, [], {"title": "  "}, {"title": "x" * 101}, {"title": 5},
+    {"title": "a", "priority": "urgent"},
+    {"title": "a", "due_date": "tomorrow"},
+    {"title": "a", "category_id": "1"},
+    {"title": "a", "description": "x" * 501},
+])
+def test_create_task_rejects_bad_input(client, db, body):
     assert client.post("/api/tasks", json=body).status_code == 400
+    assert db.calls == []
 
 
-def test_update_needs_boolean(client):
-    assert client.patch("/api/tasks/1", json={"done": "yes"}).status_code == 400
+def test_update_task_ignores_unknown_columns(client, db):
+    assert client.patch("/api/tasks/1", json={"id = 1; --": 1}).status_code == 400
+    assert db.calls == []
 
 
-def test_delete_missing_task(client, monkeypatch):
-    fake(monkeypatch, [])
+def test_update_missing_task(client, db):
+    assert client.patch("/api/tasks/99", json={"done": True}).status_code == 404
+
+
+def test_delete_missing_task(client, db):
     assert client.delete("/api/tasks/99").status_code == 404
+
+
+def test_create_category(client, db):
+    db.rows = [{"id": 4, "name": "Work"}]
+    assert client.post("/api/categories", json={"name": "Work"}).status_code == 201
+
+
+def test_category_needs_name(client, db):
+    assert client.post("/api/categories", json={"name": " "}).status_code == 400
+
+
+def test_stats(client, monkeypatch):
+    def fake(sql, params=()):
+        if "FILTER" in sql:
+            return [{"total": 2, "done": 1, "open": 1, "overdue": 0}]
+        return []
+
+    monkeypatch.setattr(backend, "query", fake)
+    assert client.get("/api/stats").get_json()["total"] == 2

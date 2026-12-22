@@ -1,6 +1,8 @@
 # DevOps Lab App
 
-Three-tier task tracker: Nginx frontend, Flask API, PostgreSQL.
+Three-tier task manager: Nginx frontend, Flask API, PostgreSQL. Tasks with priority, due date and category; search, filters, editing, dashboard and activity log.
+
+The database schema loads only into an empty volume. After changing `database/init.sql`, run `docker compose down -v` (this deletes the app data).
 Run all commands in PowerShell from this folder. Save screenshots in `Screenshots/final/`.
 
 ## 0. One-time setup

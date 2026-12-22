@@ -15,7 +15,7 @@ SHOTS = ROOT / "Screenshots" / "final"
 
 SECTIONS = [
     ("Project overview",
-     "DevOps Lab App is a task tracker with three tiers: an Nginx frontend (HTML, CSS, JavaScript), "
+     "DevOps Lab App is a task manager with priorities, due dates, categories, search, editing and a dashboard. It has three tiers: an Nginx frontend (HTML, CSS, JavaScript), "
      "a Flask REST API and a PostgreSQL database. Nginx forwards /api requests to the backend, "
      "and the backend reads and writes the database.", [], []),
     ("Section A: Containerization",
@@ -34,8 +34,8 @@ SECTIONS = [
      ["k8s/kustomization.yaml", "k8s/database.yaml", "k8s/backend.yaml", "k8s/frontend.yaml"],
      ["C-pods", "C-services", "C-app"]),
     ("Section D: Selenium testing",
-     "Five test cases: homepage loads; frontend reaches backend and database; empty form validation; "
-     "a task is saved and deleted; the Done filter button works.",
+     "Eight test cases: homepage loads; frontend reaches backend and database; empty form validation; "
+     "saving and deleting a task; editing; search and status filter; dashboard navigation; categories.",
      ["tests/selenium/test_ui.py"], ["D-selenium"]),
 ]
 
