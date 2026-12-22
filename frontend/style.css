@@ -1,0 +1,14 @@
+body { font-family: system-ui, sans-serif; background: #f3f5f9; color: #1c2333; margin: 0; }
+main { max-width: 560px; margin: 40px auto; padding: 24px; background: #fff; border-radius: 12px; box-shadow: 0 2px 12px #0001; }
+h1 { margin: 0 0 4px; }
+.status { color: #5b657a; font-size: 14px; }
+form { display: flex; gap: 8px; }
+#task-input { flex: 1; padding: 10px; border: 1px solid #c8cfdc; border-radius: 8px; }
+button { padding: 8px 14px; border: 1px solid #c8cfdc; border-radius: 8px; background: #fff; cursor: pointer; }
+#add-button, nav button.active { background: #2f5fd0; border-color: #2f5fd0; color: #fff; }
+#message { color: #b3261e; min-height: 1em; }
+nav { display: flex; gap: 8px; }
+ul { list-style: none; padding: 0; }
+li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e6e9f0; }
+li span { flex: 1; overflow-wrap: anywhere; }
+li.done span { text-decoration: line-through; color: #8a93a6; }

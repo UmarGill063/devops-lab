@@ -1,24 +1,56 @@
+name: devops-lab
+
 services:
-  web:
-    build: .
+  frontend:
+    build: ./frontend
+    image: devops-lab-frontend
     ports:
-      - "80:5000"
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [appnet]
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    image: devops-lab-backend
     environment:
       DB_HOST: db
-      DB_PASS: apppass
+      DB_NAME: appdb
+      DB_USER: appuser
+      DB_PASS: ${DB_PASS:-apppass}
     depends_on:
-      - db
-    restart: always
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:5000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [appnet]
+    restart: unless-stopped
 
   db:
-    image: postgres:16
+    build: ./database
+    image: devops-lab-database
     environment:
       POSTGRES_DB: appdb
       POSTGRES_USER: appuser
-      POSTGRES_PASSWORD: apppass
+      POSTGRES_PASSWORD: ${DB_PASS:-apppass}
     volumes:
       - pgdata:/var/lib/postgresql/data
-    restart: always
+    healthcheck:
+      # -h 127.0.0.1 stays unhealthy while the init script is still running
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "appuser", "-d", "appdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [appnet]
+    restart: unless-stopped
+
+networks:
+  appnet:
 
 volumes:
   pgdata:
